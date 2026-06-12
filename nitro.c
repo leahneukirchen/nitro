@@ -21,6 +21,12 @@
 #include <fs/tmpfs/tmpfs_args.h>
 #include <ufs/ufs/ufsmount.h>
 #endif
+#ifdef __FreeBSD__
+#include <sys/mount.h>
+#include <sys/uio.h>
+#include <sys/reboot.h>
+#define IOV_STR(s) { .iov_base = (void *)s, .iov_len = sizeof (s) }
+#endif
 
 #include <dirent.h>
 #include <errno.h>
@@ -1740,7 +1746,7 @@ has_died(pid_t pid, int status)
 	dprn("reaping unknown child %d\n", pid);
 }
 
-#ifdef __linux__
+#if defined(__linux__) || defined(__FreeBSD__)
 static int
 mounted(const char *dir)
 {
@@ -1789,6 +1795,41 @@ init_mount()
 	};
 	if (mount(MOUNT_TMPFS, control_socket_path, MNT_NOSUID | MNT_NODEV,
 	    &args, sizeof args) < 0)
+		fatal("mounting %s failed: errno=%d\n",
+		    control_socket_path, errno);
+
+	*last_slash = '/';
+#endif
+#ifdef __FreeBSD__
+        if (access("/dev/null", F_OK) < 0 && !mounted("/dev")) {
+		struct iovec iov[] = {
+			IOV_STR("fstype"), IOV_STR("devfs"),
+			IOV_STR("fspath"), IOV_STR("/dev"),
+		};
+		if (nmount(iov, 4, 0) < 0)
+			fatal("mounting /dev failed: errno=%d\n", errno);
+	}
+
+	control_socket_path = control_socket();
+
+	char *last_slash = strrchr(control_socket_path, '/');
+	if (!last_slash)
+		return;
+
+	*last_slash = 0;
+
+	struct stat st;
+	if (stat(control_socket_path, &st) < 0)
+		fatal("mountpoint %s missing: errno=%d",
+		    control_socket_path, errno);
+
+	struct iovec iov[] = {
+		IOV_STR("fstype"), IOV_STR("tmpfs"),
+		IOV_STR("fspath"), { 0 },
+	};
+	iov[3].iov_base = (void *)control_socket_path;
+	iov[3].iov_len = strlen(control_socket_path) + 1;
+	if (nmount(iov, 4, 0) < 0)
 		fatal("mounting %s failed: errno=%d\n",
 		    control_socket_path, errno);
 
@@ -2086,7 +2127,7 @@ again:
 	if (errno != ENOENT)
 		prn(2, "- nitro: SYS/reincarnate failed to exec: errno=%d\n", errno);
 
-#if defined(__linux__) || defined(__NetBSD__)
+#if defined(__linux__) || defined(__NetBSD__) || defined(__FreeBSD__)
 	if (real_pid1) {
 		if (access("SYS/final", X_OK) == 0) {
 			prn(2, "- nitro: SYS/final starting\n");
@@ -2128,6 +2169,18 @@ again:
 				prn(2, "- nitro: remounted / read-only\n");
 		}
 #endif
+#ifdef __FreeBSD__
+		struct iovec iov[] = {
+			IOV_STR("fstype"), IOV_STR(""),
+			IOV_STR("fspath"), IOV_STR("/"),
+			IOV_STR("ro"), { 0 },
+			IOV_STR("update"), { 0 }
+		};
+		if (nmount(iov, 8, MNT_RDONLY) < 0)
+			prn(2, "- nitro: could not remount / read-only: errno=%d\n", errno);
+		else
+			prn(2, "- nitro: remounted / read-only\n");
+#endif
 
 		sync();
 
@@ -2145,6 +2198,12 @@ again:
 			reboot(RB_AUTOBOOT, 0);
 		else
 			reboot(RB_HALT | RB_POWERDOWN, 0);
+#endif
+#ifdef __FreeBSD__
+		if (want_reboot)
+			reboot(RB_AUTOBOOT);
+		else
+			reboot(RB_HALT | RB_POWEROFF);
 #endif
 
 		fatal("reboot: errno=%d", errno);
