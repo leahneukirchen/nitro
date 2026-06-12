@@ -1,18 +1,18 @@
 require './t/case'
 
-with_fixture "plain/run!" => <<EOF_A, "readiness/run!" => <<EOF_B, "readiness/notification-fd" => "37\n",
+with_fixture "plain/run!" => <<EOF_A, "readiness/run!" => <<EOF_B, "readiness/notification-fd" => "9\n",
 #!/bin/sh
 exec sleep 100
 EOF_A
 #!/bin/sh
-ruby -e 'exit IO.open(37).stat.pipe?'
+ruby -e 'exit IO.open(9).stat.pipe?'
 echo $? >checkfd
-echo up >/dev/fd/37
+echo up >&9
 exec sleep 100
 EOF_B
               "sv@/run!" => <<EOF_C, "sv@/notification-fd" => "3\n", "sv@abc=" => "sv@" do |svdir|
 #!/bin/sh
-echo up >/dev/fd/3
+echo up >&3
 ruby -e 'exit IO.open(3).stat.pipe?'
 echo $? >checkfd
 exec sleep 100
