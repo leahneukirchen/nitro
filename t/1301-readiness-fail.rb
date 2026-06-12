@@ -10,7 +10,7 @@ exec sleep 100
 EOF
              "readiness2/run!" => <<EOF,
 #!/bin/sh
-printf up >/dev/fd/3  # no newline
+printf up >&3  # no newline
 exec sleep 100
 EOF
              "readiness3/run!" => <<EOF do |svdir|
