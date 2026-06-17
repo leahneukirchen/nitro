@@ -2173,10 +2173,8 @@ again:
 		struct iovec iov[] = {
 			IOV_STR("fstype"), IOV_STR(""),
 			IOV_STR("fspath"), IOV_STR("/"),
-			IOV_STR("ro"), { 0 },
-			IOV_STR("update"), { 0 }
 		};
-		if (nmount(iov, 8, MNT_RDONLY) < 0)
+		if (nmount(iov, 4, MNT_UPDATE | MNT_RDONLY) < 0)
 			prn(2, "- nitro: could not remount / read-only: errno=%d\n", errno);
 		else
 			prn(2, "- nitro: remounted / read-only\n");
