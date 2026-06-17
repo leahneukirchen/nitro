@@ -3,13 +3,14 @@
 ## Overview
 
 nitro is a tiny process supervisor that also can be used as pid 1 on
-Linux and NetBSD.
+Linux, NetBSD and FreeBSD.
 
 These are the main applications nitro is designed for:
-- As init for a Linux or NetBSD machine for embedded, desktop or
-  server purposes
+- As init for a Linux, NetBSD or FreeBSD machine for embedded, desktop
+  or server purposes
 - As init for a Linux initramfs
 - As init for a Linux container (Docker/Podman/LXC/Kubernetes)
+- As "init" for a FreeBSD jail
 - As unprivileged supervision daemon on generic POSIX systems
 
 nitro is configured by a directory of scripts, defaulting to
@@ -182,7 +183,7 @@ determined in the following way:
 
 Note that the socket needs to be on a writable file system.
 When used as pid 1, nitro mounts `/run` (on Linux) or the target of
-`/etc/nitro.sock` (on NetBSD) as a tmpfs.
+`/etc/nitro.sock` (on NetBSD/FreeBSD) as a tmpfs.
 
 ## Controlling nitro with nitroctl
 
@@ -271,7 +272,7 @@ You can put the control socket onto a bind mount and remote control
 `nitro` using `nitroctl` from the outside by pointing `NITRO_SOCK` to
 the appropriate target.
 
-## nitro on FreeBSD
+## nitro on FreeBSD (not as pid 1)
 
 You can add this line to `/etc/ttys` to run `nitro` supervised by
 FreeBSD `init`:
