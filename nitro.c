@@ -2127,32 +2127,32 @@ again:
 	if (errno != ENOENT)
 		prn(2, "- nitro: SYS/reincarnate failed to exec: errno=%d\n", errno);
 
-#if defined(__linux__) || defined(__NetBSD__) || defined(__FreeBSD__)
-	if (real_pid1) {
-		if (access("SYS/final", X_OK) == 0) {
-			prn(2, "- nitro: SYS/final starting\n");
-			pid_t child = fork();
-			if (child < 0) {
-				prn(2, "- nitro: SYS/final failed to exec: errno=%d\n", errno);
-			} else if (child == 0) {
-				exec1("SYS/final", want_reboot ? "reboot" : "shutdown");
-				_exit(127);
+	if (access("SYS/final", X_OK) == 0) {
+		prn(2, "- nitro: SYS/final starting\n");
+		pid_t child = fork();
+		if (child < 0) {
+			prn(2, "- nitro: SYS/final failed to exec: errno=%d\n", errno);
+		} else if (child == 0) {
+			exec1("SYS/final", want_reboot ? "reboot" : "shutdown");
+			_exit(127);
+		} else {
+			int wstatus = 0;
+			char ch;
+			while (read(selfpipe[0], &ch, 1) == 1)
+				;
+			poll(fds, 1, TIMEOUT_SYS_FINAL);
+			if (waitpid(child, &wstatus, WNOHANG) == child) {
+				prn(2, "- nitro: SYS/final finished with status %d\n", WEXITSTATUS(wstatus));
 			} else {
-				int wstatus = 0;
-				char ch;
-				while (read(selfpipe[0], &ch, 1) == 1)
-					;
-				poll(fds, 1, TIMEOUT_SYS_FINAL);
-				if (waitpid(child, &wstatus, WNOHANG) == child) {
-					prn(2, "- nitro: SYS/final finished with status %d\n", WEXITSTATUS(wstatus));
-				} else {
-					kill(child, SIGKILL);
-					waitpid(child, &wstatus, 0);
-					prn(2, "- nitro: SYS/final terminated after timeout\n");
-				}
+				kill(child, SIGKILL);
+				waitpid(child, &wstatus, 0);
+				prn(2, "- nitro: SYS/final terminated after timeout\n");
 			}
 		}
+	}
 
+#if defined(__linux__) || defined(__NetBSD__) || defined(__FreeBSD__)
+	if (real_pid1) {
 #ifdef __linux__
 		if (mount("/", "/", "", MS_REMOUNT | MS_RDONLY, "") < 0)
 			prn(2, "- nitro: could not remount / read-only: errno=%d\n", errno);
