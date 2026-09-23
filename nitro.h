@@ -93,6 +93,8 @@ charsig(char c)
 	case '2': return SIGUSR2;
 	case 't': return SIGTERM;
 	case 'k': return SIGKILL;
+	case 'b': return SIGABRT;
+	case 'w': return SIGWINCH;
 	default: return 0;
 	}
 }

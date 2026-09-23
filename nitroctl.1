@@ -1,4 +1,4 @@
-.Dd January 23, 2026
+.Dd September 23, 2026
 .Dt NITROCTL 1
 .Os
 .Sh NAME
@@ -86,10 +86,16 @@ or
 .Dv UP
 or
 .Dv ONESHOT .
-.It Cm pause , Cm cont , Cm hup , Cm alarm , Cm interrupt , Cm quit , Cm term , Cm kill , Cm 1 , Cm 2
+.It Cm cont , Cm hup , Cm alarm , Cm interrupt , Cm quit , Cm term , Cm kill , Cm winch , Cm 1 , Cm 2
 Send the signal to
 .Ar services .
 The first character can be used as a shortcut.
+.It Cm abort , Cm b
+Send SIGABRT to
+.Ar services .
+.It Cm pause , Cm p
+Send SIGSTOP to
+.Ar services .
 .It Cm pidof
 Print PIDs of the
 .Ar services .

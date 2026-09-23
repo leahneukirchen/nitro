@@ -725,12 +725,20 @@ init_usage:
 	    streq1(cmd, "quit") ||
 	    streq1(cmd, "term") ||
 	    streq1(cmd, "kill") ||
+	    streq1(cmd, "winch") ||
 	    streq1(cmd, "1") ||
 	    streq1(cmd, "2"))) {
 		for (int i = 1; i < argc; i++)
 			reqs[maxreq++] = (struct request){
 				.cmd = T_CMD_SIGNAL,
 				.signal = charsig(cmd[0]),
+				.service = normalize(argv[i])
+			};
+	} else if (argc > 1 && (streq(cmd, "abort") || streq(cmd, "b"))) {
+		for (int i = 1; i < argc; i++)
+			reqs[maxreq++] = (struct request){
+				.cmd = T_CMD_SIGNAL,
+				.signal = charsig('b'),
 				.service = normalize(argv[i])
 			};
 	} else if (argc > 1) {
