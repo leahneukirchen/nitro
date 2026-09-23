@@ -464,7 +464,7 @@ proc_launch(int i)
 			// else keep fd 1 to /dev/console
 		}
 
-		if (notificationfd != -1)
+		if (notificationfd > 0)
 			dup2(readypipe[1], notificationfd);
 
 		exec1("run", instance);
