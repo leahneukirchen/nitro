@@ -1681,6 +1681,7 @@ has_died(pid_t pid, int status)
 					services[i].state = PROC_FATAL;
 					services[i].wstatus = -1;
 					notify(i);
+					process_step(i, EVNT_EXITED);
 				} else {
 					services[i].state = PROC_DELAY;
 					services[i].timeout = DELAY_RESPAWN;
