@@ -952,6 +952,7 @@ process_step(int i, enum process_events ev)
 
 		case PROC_ONESHOT:
 		case PROC_SHUTDOWN:
+		case PROC_DOWN:                /* set DOWN from finish script */
 			proc_cleanup(i);
 			proc_zap(i);
 			break;
@@ -963,7 +964,6 @@ process_step(int i, enum process_events ev)
 			break;
 
 		case PROC_SETUP:               /* can't happen */
-		case PROC_DOWN:                /* can't happen */
 		case PROC_DELAY:               /* can't happen */
 			assert(!"invalid state transition");
 			break;
