@@ -1,3 +1,12 @@
+## 0.9 (2026-11-28)
+
+* feature: support for pid 1 on FreeBSD.
+* feature: SYS/final is also run if nitro is not pid 1.
+* feature: nitroctl now can send SIGWINCH and SIGABRT to a process.
+* feature: when a oneshot fatally exits, ./finish is run.
+* bugfix: a FATAL service can be turned DOWN in ./finish without crashing.
+* extended and more robust test suite
+
 ## 0.8.1 (2026-04-24)
 
 * feature: loggers are only started when a service will use them.
